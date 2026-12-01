@@ -65,8 +65,8 @@ ROGUELITE_PERK_DEFS <- {
     air_control = {
         id = "air_control",
         name = "Kinetic Thrusters",
-        shortName = "Air",
-        desc = "Sharp Mid-Air Strafe Control",
+        shortName = "Accel",
+        desc = "Snappy Acceleration & Strafe",
         maxRank = 2
     },
     any_surface = {
@@ -200,12 +200,10 @@ function ApplyAllPerks() {
 
     // 3. Faster Portal Gate Firing
     local fireDelay = 0.20;
-    local heldDelay = 0.50;
-    if (rapidRank == 1) { fireDelay = 0.10; heldDelay = 0.22; }
-    else if (rapidRank == 2) { fireDelay = 0.05; heldDelay = 0.10; }
-    else if (rapidRank >= 3) { fireDelay = 0.015; heldDelay = 0.04; }
+    if (rapidRank == 1) fireDelay = 0.10;
+    else if (rapidRank == 2) fireDelay = 0.05;
+    else if (rapidRank >= 3) fireDelay = 0.015;
     RunModServerCmd("portalgun_fire_delay " + fireDelay, 0.05);
-    RunModServerCmd("portalgun_held_button_fire_delay " + heldDelay, 0.05);
 
     // 4. Macro Portals (half-width / half-height; default 32 x 54)
     local hw = 32;
@@ -214,11 +212,11 @@ function ApplyAllPerks() {
     else if (wideRank >= 2) { hw = 56; hh = 95; }
     RunModServerCmd("Portals_ResizeAll " + hw + " " + hh, 0.08);
 
-    // 5. Air Control
-    local airAccel = 10;
-    if (airRank == 1) airAccel = 45;
-    else if (airRank >= 2) airAccel = 110;
-    RunModServerCmd("sv_airaccelerate " + airAccel, 0.05);
+    // 5. Snappy Acceleration
+    local accel = 10;
+    if (airRank == 1) accel = 22;
+    else if (airRank >= 2) accel = 38;
+    RunModServerCmd("sv_accelerate " + accel, 0.05);
 
     // 6. Any-Surface Portals
     RunModServerCmd("sv_portal_placement_never_fail " + (anyRank > 0 ? 1 : 0), 0.05);
