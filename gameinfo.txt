@@ -1,0 +1,22 @@
+"GameInfo"
+{
+	game 		"PORTAL 2: ROGUELITE"
+	title 		"PORTAL 2: ROGUELITE"
+	GameData	"portal2.fgd"
+	gamelogo 	1
+
+	SupportsDX8     0
+	SupportsXbox360 0
+
+	FileSystem
+	{
+		SteamAppId				620
+		ToolsAppId				211
+
+		SearchPaths
+		{
+			Game				|gameinfo_path|.
+			Game				|all_source_engine_paths|portal2
+		}
+	}
+}

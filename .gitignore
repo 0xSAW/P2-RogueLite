@@ -1,0 +1,31 @@
+# Local user paths & personal config (never commit)
+local_portal2_path.txt
+*.local.cfg
+cfg/video.txt
+cfg/config.cfg
+
+# Auto-packed local VPK, staging, and generated seed
+pak01*.vpk
+_vpk_stage/
+scripts/vscripts/roguelite_seed.nut
+
+# Imported local game assets, maps & soundcaches (never commit Valve assets)
+media/
+maps/
+materials/
+
+# Runtime saves, logs, and crash dumps
+SAVE/
+*.log
+*.dmp
+console.log
+demoheader.tmp
+modelsounds.cache
+stats.txt
+voice_ban.dt
+workshop_log.txt
+
+# Compiled binaries (verify via SHA256SUMS.txt on releases)
+bin/*.dll
+bin/*.pdb
+bin/*.exe
