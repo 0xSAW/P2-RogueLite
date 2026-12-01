@@ -1,4 +1,4 @@
-// Portal 2 Roguelite - Transition Override (Randomizer + Timer)
+// Portal 2 Roguelite - Transition Override (Randomizer + Timer + Perks)
 // Replaces Valve's sp_transition_list.nut while keeping @transition_script hooks intact.
 
 DoIncludeScript("roguelite_manager.nut", this);
@@ -28,13 +28,16 @@ function OnPostTransition() {
     EntFire("@arrival_teleport", "Teleport", 0, 0);
 }
 
-function RunServerCmd(cmd, delay) {
-    local srv = Entities.FindByName(null, "@roguelite_servercmd");
-    if (srv == null || !srv.IsValid()) {
-        srv = Entities.CreateByClassname("point_servercommand");
-        srv.__KeyValueFromString("targetname", "@roguelite_servercmd");
-    }
-    EntFireByHandle(srv, "Command", cmd, delay, null, null);
+function ChoosePerk1() {
+    RogueliteChoosePerk(0);
+}
+
+function ChoosePerk2() {
+    RogueliteChoosePerk(1);
+}
+
+function ChoosePerk3() {
+    RogueliteChoosePerk(2);
 }
 
 function Think() {
@@ -53,13 +56,13 @@ function Think() {
             warpingFromIntro = true;
             local firstPuzzle = RoguelitePickNextMap();
             printl("[Roguelite] Redirecting from intro -> " + firstPuzzle);
-            RunServerCmd("map " + firstPuzzle, 0.0);
+            RunModServerCmd("map " + firstPuzzle, 0.0);
             return;
         }
 
         // Ensure the player always has the Dual Portal Gun in randomized chambers
-        RunServerCmd("give_portalgun", 0.05);
-        RunServerCmd("upgrade_portalgun", 0.2);
+        RunModServerCmd("give_portalgun", 0.05);
+        RunModServerCmd("upgrade_portalgun", 0.2);
 
         RogueliteOnMapStart();
         return;
@@ -73,7 +76,7 @@ function TransitionFromMap() {
     printl("[Roguelite] Transitioning from " + GetMapName() + " -> " + next_map);
 
     if (Entities.FindByName(null, "@changelevel") == null) {
-        RunServerCmd("map " + next_map, 0.0);
+        RunModServerCmd("map " + next_map, 0.0);
     } else {
         EntFire("@changelevel", "Changelevel", next_map, 0.0);
     }

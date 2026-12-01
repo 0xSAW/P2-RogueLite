@@ -1,4 +1,4 @@
-// Portal 2 Roguelite - v0.1 Randomizer & Timer Manager
+// Portal 2 Roguelite - v0.2 Randomizer, Timer & Perk System
 // Runs on official Valve signed DLLs.
 
 DoIncludeScript("roguelite_seed.nut", this);
@@ -32,13 +32,68 @@ ROGUELITE_CHAMBER_POOL <- [
     "sp_a4_jump_polarity"
 ]
 
+// Helpful gameplay perks rolled at the start of every chamber
+ROGUELITE_PERK_DEFS <- {
+    speed = {
+        id = "speed",
+        name = "Propulsion Boots",
+        shortName = "Boots",
+        desc = "+25% Move Speed",
+        maxRank = 3
+    },
+    jump = {
+        id = "jump",
+        name = "Lunar Springs",
+        shortName = "Jump",
+        desc = "Higher Jumps (-18% Gravity)",
+        maxRank = 3
+    },
+    rapid_portal = {
+        id = "rapid_portal",
+        name = "Overclocked Gun",
+        shortName = "Rapid",
+        desc = "Faster Portal Gate Firing",
+        maxRank = 3
+    },
+    wide_portal = {
+        id = "wide_portal",
+        name = "Macro Portals",
+        shortName = "Wide",
+        desc = "+35% Larger Portal Gates",
+        maxRank = 2
+    },
+    air_control = {
+        id = "air_control",
+        name = "Kinetic Thrusters",
+        shortName = "Air",
+        desc = "Sharp Mid-Air Strafe Control",
+        maxRank = 2
+    },
+    any_surface = {
+        id = "any_surface",
+        name = "Quantum Ink",
+        shortName = "AnyWall",
+        desc = "Place Portals on Any Surface",
+        maxRank = 1
+    }
+}
+
+ROGUELITE_PERK_ORDER <- ["speed", "jump", "rapid_portal", "wide_portal", "air_control", "any_surface"];
+
 ::RogueliteRun <- {
     chamberNumber = 1,
     chamberStartTime = 0.0,
     totalElapsedBeforeChamber = 0.0,
     lastHudUpdate = -1.0,
     hudEnt = null,
-    initialized = false
+    perkHudEnt = null,
+    speedModEnt = null,
+    initialized = false,
+    perks = {},
+    draftOpen = false,
+    draftChoices = [],
+    toastText = "",
+    toastUntil = 0.0
 }
 
 function FormatTimeMMSS(seconds) {
@@ -56,12 +111,21 @@ function FindLocalPlayer() {
     return Entities.FindByClassname(null, "player");
 }
 
-function RogueliteRandIndex(count) {
+function RunModServerCmd(cmd, delay = 0.0) {
+    local srv = Entities.FindByName(null, "@roguelite_servercmd");
+    if (srv == null || !srv.IsValid()) {
+        srv = Entities.CreateByClassname("point_servercommand");
+        srv.__KeyValueFromString("targetname", "@roguelite_servercmd");
+    }
+    EntFireByHandle(srv, "Command", cmd, delay, null, null);
+}
+
+function RogueliteRandIndex(count, salt = 0) {
     if (count <= 1) return 0;
     local baseSeed = ("ROGUELITE_LAUNCH_SEED" in getroottable()) ? ::ROGUELITE_LAUNCH_SEED : 1337;
     local timeMix = (Time() * 1000.0).tointeger();
     local engineRand = RandomInt(0, 1000000);
-    local mixed = (baseSeed ^ (timeMix * 1664525) ^ (::RogueliteRun.chamberNumber * 1103515245) ^ engineRand) & 0x7fffffff;
+    local mixed = (baseSeed ^ (timeMix * 1664525) ^ ((::RogueliteRun.chamberNumber + salt) * 1103515245) ^ engineRand) & 0x7fffffff;
     return mixed % count;
 }
 
@@ -78,13 +142,16 @@ function LoadPersistedStateFromPlayer() {
         pscope.rl_chamberNumber <- 1;
         pscope.rl_totalElapsed <- 0.0;
         pscope.rl_visited <- {};
+        pscope.rl_perks <- {};
         ::RogueliteRun.chamberNumber = 1;
         ::RogueliteRun.totalElapsedBeforeChamber = 0.0;
     }
-    if (!("rl_visited" in pscope)) {
-        pscope.rl_visited <- {};
-    }
+
+    if (!("rl_visited" in pscope)) pscope.rl_visited <- {};
+    if (!("rl_perks" in pscope)) pscope.rl_perks <- {};
+
     pscope.rl_visited[GetMapName()] <- true;
+    ::RogueliteRun.perks = pscope.rl_perks;
     return true;
 }
 
@@ -95,13 +162,91 @@ function SaveStateToPlayer(nextChamberNum, nextTotalElapsed) {
     local pscope = player.GetScriptScope();
     pscope.rl_chamberNumber <- nextChamberNum;
     pscope.rl_totalElapsed <- nextTotalElapsed;
-    if (!("rl_visited" in pscope)) {
-        pscope.rl_visited <- {};
-    }
+    pscope.rl_perks <- ::RogueliteRun.perks;
+    if (!("rl_visited" in pscope)) pscope.rl_visited <- {};
     pscope.rl_visited[GetMapName()] <- true;
 }
 
-function EnsureHud() {
+function GetPerkRank(perkId) {
+    if (perkId in ::RogueliteRun.perks) {
+        return ::RogueliteRun.perks[perkId];
+    }
+    return 0;
+}
+
+function ApplyAllPerks() {
+    local speedRank = GetPerkRank("speed");
+    local jumpRank = GetPerkRank("jump");
+    local rapidRank = GetPerkRank("rapid_portal");
+    local wideRank = GetPerkRank("wide_portal");
+    local airRank = GetPerkRank("air_control");
+    local anyRank = GetPerkRank("any_surface");
+
+    // 1. Speed via player_speedmod
+    if (::RogueliteRun.speedModEnt == null || !::RogueliteRun.speedModEnt.IsValid()) {
+        local sm = Entities.CreateByClassname("player_speedmod");
+        sm.__KeyValueFromString("targetname", "@roguelite_speedmod");
+        ::RogueliteRun.speedModEnt = sm;
+    }
+    local speedMult = 1.0 + (0.25 * speedRank);
+    EntFireByHandle(::RogueliteRun.speedModEnt, "ModifySpeed", speedMult.tostring(), 0.05, FindLocalPlayer(), null);
+
+    // 2. Gravity / Higher Jump
+    local grav = 600;
+    if (jumpRank == 1) grav = 490;
+    else if (jumpRank == 2) grav = 400;
+    else if (jumpRank >= 3) grav = 330;
+    RunModServerCmd("sv_gravity " + grav, 0.05);
+
+    // 3. Faster Portal Gate Firing
+    local fireDelay = 0.20;
+    local heldDelay = 0.50;
+    if (rapidRank == 1) { fireDelay = 0.10; heldDelay = 0.22; }
+    else if (rapidRank == 2) { fireDelay = 0.05; heldDelay = 0.10; }
+    else if (rapidRank >= 3) { fireDelay = 0.015; heldDelay = 0.04; }
+    RunModServerCmd("portalgun_fire_delay " + fireDelay, 0.05);
+    RunModServerCmd("portalgun_held_button_fire_delay " + heldDelay, 0.05);
+
+    // 4. Macro Portals (half-width / half-height; default 32 x 54)
+    local hw = 32;
+    local hh = 54;
+    if (wideRank == 1) { hw = 43; hh = 73; }
+    else if (wideRank >= 2) { hw = 56; hh = 95; }
+    RunModServerCmd("Portals_ResizeAll " + hw + " " + hh, 0.08);
+
+    // 5. Air Control
+    local airAccel = 10;
+    if (airRank == 1) airAccel = 45;
+    else if (airRank >= 2) airAccel = 110;
+    RunModServerCmd("sv_airaccelerate " + airAccel, 0.05);
+
+    // 6. Any-Surface Portals
+    RunModServerCmd("sv_portal_placement_never_fail " + (anyRank > 0 ? 1 : 0), 0.05);
+}
+
+function RollPerkDraft() {
+    local available = [];
+    foreach (pid in ROGUELITE_PERK_ORDER) {
+        local def = ROGUELITE_PERK_DEFS[pid];
+        if (GetPerkRank(pid) < def.maxRank) {
+            available.append(pid);
+        }
+    }
+
+    ::RogueliteRun.draftChoices.clear();
+    for (local i = 0; i < 3 && available.len() > 0; i++) {
+        local pickIdx = RogueliteRandIndex(available.len(), i * 17 + 3);
+        ::RogueliteRun.draftChoices.append(available[pickIdx]);
+        available.remove(pickIdx);
+    }
+
+    ::RogueliteRun.draftOpen = (::RogueliteRun.draftChoices.len() > 0);
+    if (::RogueliteRun.draftOpen) {
+        printl("[Roguelite] Perk draft opened with " + ::RogueliteRun.draftChoices.len() + " choices.");
+    }
+}
+
+function EnsureHuds() {
     if (::RogueliteRun.hudEnt == null || !::RogueliteRun.hudEnt.IsValid()) {
         local hud = Entities.CreateByClassname("game_text");
         hud.__KeyValueFromString("targetname", "@roguelite_hud");
@@ -117,33 +262,114 @@ function EnsureHud() {
         hud.__KeyValueFromInt("spawnflags", 1);
         ::RogueliteRun.hudEnt = hud;
     }
+
+    if (::RogueliteRun.perkHudEnt == null || !::RogueliteRun.perkHudEnt.IsValid()) {
+        local phud = Entities.CreateByClassname("game_text");
+        phud.__KeyValueFromString("targetname", "@roguelite_perk_hud");
+        phud.__KeyValueFromString("x", "0.02");
+        phud.__KeyValueFromString("y", "0.18");
+        phud.__KeyValueFromString("color", "255 220 90 255");
+        phud.__KeyValueFromString("color2", "255 255 255 255");
+        phud.__KeyValueFromString("effect", "0");
+        phud.__KeyValueFromString("fadein", "0.0");
+        phud.__KeyValueFromString("fadeout", "0.0");
+        phud.__KeyValueFromString("holdtime", "1.0");
+        phud.__KeyValueFromString("channel", "2");
+        phud.__KeyValueFromInt("spawnflags", 1);
+        ::RogueliteRun.perkHudEnt = phud;
+    }
+}
+
+function FormatActivePerksSummary() {
+    local parts = [];
+    foreach (pid in ROGUELITE_PERK_ORDER) {
+        local rank = GetPerkRank(pid);
+        if (rank > 0) {
+            parts.append(ROGUELITE_PERK_DEFS[pid].shortName + " Lv" + rank);
+        }
+    }
+    if (parts.len() == 0) return "None";
+    local out = "";
+    for (local i = 0; i < parts.len(); i++) {
+        if (i > 0) out += " | ";
+        out += parts[i];
+    }
+    return out;
 }
 
 function UpdateRogueliteHud() {
     if (!::RogueliteRun.initialized) {
         if (LoadPersistedStateFromPlayer()) {
             ::RogueliteRun.initialized = true;
+            ApplyAllPerks();
         }
     }
-    EnsureHud();
-    if (::RogueliteRun.hudEnt == null || !::RogueliteRun.hudEnt.IsValid()) return;
+    EnsureHuds();
 
-    local chamberElapsed = Time() - ::RogueliteRun.chamberStartTime;
-    local runElapsed = ::RogueliteRun.totalElapsedBeforeChamber + chamberElapsed;
-    local text = "CHAMBER #" + ::RogueliteRun.chamberNumber +
-                 "  [" + GetMapName() + "]\n" +
-                 "Chamber: " + FormatTimeMMSS(chamberElapsed) +
-                 "  |  Run: " + FormatTimeMMSS(runElapsed);
+    if (::RogueliteRun.hudEnt != null && ::RogueliteRun.hudEnt.IsValid()) {
+        local chamberElapsed = Time() - ::RogueliteRun.chamberStartTime;
+        local runElapsed = ::RogueliteRun.totalElapsedBeforeChamber + chamberElapsed;
+        local text = "CHAMBER #" + ::RogueliteRun.chamberNumber +
+                     "  [" + GetMapName() + "]\n" +
+                     "Chamber: " + FormatTimeMMSS(chamberElapsed) +
+                     "  |  Run: " + FormatTimeMMSS(runElapsed) + "\n" +
+                     "Perks: " + FormatActivePerksSummary();
 
-    EntFireByHandle(::RogueliteRun.hudEnt, "SetText", text, 0.0, null, null);
-    EntFireByHandle(::RogueliteRun.hudEnt, "Display", "", 0.0, null, null);
+        EntFireByHandle(::RogueliteRun.hudEnt, "SetText", text, 0.0, null, null);
+        EntFireByHandle(::RogueliteRun.hudEnt, "Display", "", 0.0, null, null);
+    }
+
+    if (::RogueliteRun.perkHudEnt != null && ::RogueliteRun.perkHudEnt.IsValid()) {
+        if (::RogueliteRun.draftOpen && ::RogueliteRun.draftChoices.len() > 0) {
+            local draftText = "SELECT A PERK (Press 1, 2, or 3):\n";
+            for (local i = 0; i < ::RogueliteRun.draftChoices.len(); i++) {
+                local pid = ::RogueliteRun.draftChoices[i];
+                local def = ROGUELITE_PERK_DEFS[pid];
+                local nextRank = GetPerkRank(pid) + 1;
+                draftText += "[" + (i + 1) + "] " + def.name + " Lv" + nextRank + " - " + def.desc + "\n";
+            }
+            EntFireByHandle(::RogueliteRun.perkHudEnt, "SetText", draftText, 0.0, null, null);
+            EntFireByHandle(::RogueliteRun.perkHudEnt, "Display", "", 0.0, null, null);
+        } else if (Time() < ::RogueliteRun.toastUntil && ::RogueliteRun.toastText != "") {
+            EntFireByHandle(::RogueliteRun.perkHudEnt, "SetText", ::RogueliteRun.toastText, 0.0, null, null);
+            EntFireByHandle(::RogueliteRun.perkHudEnt, "Display", "", 0.0, null, null);
+        }
+    }
+}
+
+function RogueliteChoosePerk(slotIndex) {
+    if (!::RogueliteRun.draftOpen) return;
+    if (slotIndex < 0 || slotIndex >= ::RogueliteRun.draftChoices.len()) return;
+
+    local pid = ::RogueliteRun.draftChoices[slotIndex];
+    local def = ROGUELITE_PERK_DEFS[pid];
+    local newRank = GetPerkRank(pid) + 1;
+    ::RogueliteRun.perks[pid] <- newRank;
+    ::RogueliteRun.draftOpen = false;
+    ::RogueliteRun.toastText = "PERK ACQUIRED: " + def.name + " Lv" + newRank + "!";
+    ::RogueliteRun.toastUntil = Time() + 2.5;
+
+    local player = FindLocalPlayer();
+    if (player != null) {
+        player.ValidateScriptScope();
+        player.GetScriptScope().rl_perks <- ::RogueliteRun.perks;
+    }
+    SendToConsole("play ui/menu_accept.wav");
+
+    ApplyAllPerks();
+    UpdateRogueliteHud();
+    printl("[Roguelite] Perk selected: " + def.name + " Lv" + newRank);
 }
 
 function RogueliteOnMapStart() {
     ::RogueliteRun.chamberStartTime = Time();
     ::RogueliteRun.lastHudUpdate = -1.0;
+    ::RogueliteRun.toastText = "";
+    ::RogueliteRun.toastUntil = 0.0;
     ::RogueliteRun.initialized = LoadPersistedStateFromPlayer();
-    EnsureHud();
+    ApplyAllPerks();
+    RollPerkDraft();
+    EnsureHuds();
     UpdateRogueliteHud();
     printl("[Roguelite] Entered chamber #" + ::RogueliteRun.chamberNumber + " (" + GetMapName() + ")");
 }
@@ -175,7 +401,6 @@ function RoguelitePickNextMap() {
         }
     }
 
-    // If all chambers were cleared in this run, reset visited list except current map
     if (candidates.len() == 0) {
         if (player != null) {
             player.GetScriptScope().rl_visited <- {};

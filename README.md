@@ -12,7 +12,14 @@
 **Portal 2: Roguelite** turns Portal 2's test chambers into fast, replayable, randomized runs:
 - **Instant Puzzle Runs:** Jump straight from a clean main menu (`Play` / `Settings`) into a randomized sequence of pure Portal 2 test chambers (skipping story cutscenes and non-puzzle intro sections).
 - **Live Split & Run Timer:** Real-time chamber timer and cumulative run timer displayed on the HUD.
-- **Planned Features:** Perks and gameplay modifiers between chambers, curse/chaos rules, custom runs, and verifiable optional C++ extensions.
+- **Per-Chamber Perk Draft (v0.2):** At the start of every chamber, choose 1 of 3 randomized perks (`1`, `2`, or `3` keys) that stack and persist across levels:
+  - **Propulsion Boots** (`+25%` move speed per rank)
+  - **Lunar Springs** (higher jumps / lower gravity)
+  - **Overclocked Gun** (faster portal firing)
+  - **Macro Portals** (larger portal gates)
+  - **Kinetic Thrusters** (sharper mid-air strafe control)
+  - **Quantum Ink** (place portals on non-portal surfaces)
+- **Planned Features:** Custom VGUI perk cards, cursed chambers/modifiers, and verifiable optional C++ extensions.
 
 ---
 
