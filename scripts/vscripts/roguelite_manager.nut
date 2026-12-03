@@ -1,5 +1,5 @@
-// Portal 2 Roguelite - v0.2 Randomizer, Timer & Perk System
-// Runs on official Valve signed DLLs.
+// Portal 2 Roguelite - v0.3 Randomizer, Timer & Perk System
+// Driven by custom-compiled Portal 2 Source C++ VGUI & Server Bridge.
 
 DoIncludeScript("roguelite_seed.nut", this);
 
@@ -91,6 +91,8 @@ ROGUELITE_PERK_ORDER <- ["speed", "jump", "rapid_portal", "wide_portal", "air_co
     initialized = false,
     perks = {},
     draftOpen = false,
+    draftPendingSend = false,
+    draftSendAt = 0.0,
     draftChoices = [],
     toastText = "",
     toastUntil = 0.0
@@ -240,8 +242,30 @@ function RollPerkDraft() {
 
     ::RogueliteRun.draftOpen = (::RogueliteRun.draftChoices.len() > 0);
     if (::RogueliteRun.draftOpen) {
+        ::RogueliteRun.draftPendingSend = ("RogueliteOpenDraftUI" in getroottable());
+        ::RogueliteRun.draftSendAt = Time() + 0.55;
         printl("[Roguelite] Perk draft opened with " + ::RogueliteRun.draftChoices.len() + " choices.");
+    } else {
+        ::RogueliteRun.draftPendingSend = false;
     }
+}
+
+function SendDraftToClientVGUI() {
+    if (!::RogueliteRun.draftOpen || ::RogueliteRun.draftChoices.len() == 0) return;
+    if (!("RogueliteOpenDraftUI" in getroottable())) return;
+
+    local chamberElapsed = Time() - ::RogueliteRun.chamberStartTime;
+    local runElapsed = ::RogueliteRun.totalElapsedBeforeChamber + chamberElapsed;
+    local cardsCsv = "";
+    for (local i = 0; i < ::RogueliteRun.draftChoices.len(); i++) {
+        local pid = ::RogueliteRun.draftChoices[i];
+        local nextRank = GetPerkRank(pid) + 1;
+        if (i > 0) cardsCsv += ",";
+        cardsCsv += pid + ":" + nextRank;
+    }
+
+    local payload = ::RogueliteRun.chamberNumber + "|" + GetMapName() + "|" + FormatTimeMMSS(runElapsed) + "|" + cardsCsv;
+    ::RogueliteOpenDraftUI(payload);
 }
 
 function EnsureHuds() {
@@ -318,7 +342,7 @@ function UpdateRogueliteHud() {
     }
 
     if (::RogueliteRun.perkHudEnt != null && ::RogueliteRun.perkHudEnt.IsValid()) {
-        if (::RogueliteRun.draftOpen && ::RogueliteRun.draftChoices.len() > 0) {
+        if (::RogueliteRun.draftOpen && ::RogueliteRun.draftChoices.len() > 0 && !("RogueliteOpenDraftUI" in getroottable())) {
             local draftText = "SELECT A PERK (Press 1, 2, or 3):\n";
             for (local i = 0; i < ::RogueliteRun.draftChoices.len(); i++) {
                 local pid = ::RogueliteRun.draftChoices[i];
@@ -360,10 +384,16 @@ function RogueliteChoosePerk(slotIndex) {
 }
 
 function RogueliteOnMapStart() {
+    local selfScope = this;
+    ::RogueliteChoosePerkGlobal <- function(slotIndex) {
+        selfScope.RogueliteChoosePerk(slotIndex);
+    };
+
     ::RogueliteRun.chamberStartTime = Time();
     ::RogueliteRun.lastHudUpdate = -1.0;
     ::RogueliteRun.toastText = "";
     ::RogueliteRun.toastUntil = 0.0;
+    ::RogueliteRun.draftPendingSend = false;
     ::RogueliteRun.initialized = LoadPersistedStateFromPlayer();
     ApplyAllPerks();
     RollPerkDraft();
@@ -374,6 +404,10 @@ function RogueliteOnMapStart() {
 
 function RogueliteThink() {
     local now = Time();
+    if (::RogueliteRun.draftPendingSend && now >= ::RogueliteRun.draftSendAt && FindLocalPlayer() != null) {
+        ::RogueliteRun.draftPendingSend = false;
+        SendDraftToClientVGUI();
+    }
     if (::RogueliteRun.lastHudUpdate < 0.0 || (now - ::RogueliteRun.lastHudUpdate) >= 0.2) {
         ::RogueliteRun.lastHudUpdate = now;
         UpdateRogueliteHud();
@@ -415,6 +449,9 @@ function RoguelitePickNextMap() {
 }
 
 function RogueliteOnChamberComplete() {
+    if ("RogueliteOpenDraftUI" in getroottable()) {
+        ::RogueliteOpenDraftUI("CLOSE");
+    }
     local chamberElapsed = Time() - ::RogueliteRun.chamberStartTime;
     local newTotal = ::RogueliteRun.totalElapsedBeforeChamber + chamberElapsed;
     local nextChamber = ::RogueliteRun.chamberNumber + 1;

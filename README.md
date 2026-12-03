@@ -12,14 +12,15 @@
 **Portal 2: Roguelite** turns Portal 2's test chambers into fast, replayable, randomized runs:
 - **Instant Puzzle Runs:** Jump straight from a clean main menu (`Play` / `Settings`) into a randomized sequence of pure Portal 2 test chambers (skipping story cutscenes and non-puzzle intro sections).
 - **Live Split & Run Timer:** Real-time chamber timer and cumulative run timer displayed on the HUD.
-- **Per-Chamber Perk Draft (v0.2):** At the start of every chamber, choose 1 of 3 randomized perks (`1`, `2`, or `3` keys) that stack and persist across levels:
+- **Per-Chamber Perk Card Picker (v0.3):** At the start of every chamber, a custom C++ VGUI 3-card draft screen opens where you click a card (or press `1`, `2`, `3`) to pick a perk that stacks and persists across levels:
   - **Propulsion Boots** (`+25%` move speed per rank)
   - **Lunar Springs** (higher jumps / lower gravity)
   - **Overclocked Gun** (faster portal firing)
   - **Macro Portals** (larger portal gates)
   - **Kinetic Thrusters** (sharper mid-air strafe control)
   - **Quantum Ink** (place portals on non-portal surfaces)
-- **Planned Features:** Custom VGUI perk cards, cursed chambers/modifiers, and verifiable optional C++ extensions.
+- **Custom C++ VGUI Main Menu & Audio (v0.3):** Procedurally rendered Aperture Roguelite main menu (`Play Roguelite Run`, `Settings`, `Quit`) backed by compiled `client.dll` / `server.dll` hooks and the iconic Aperture radio loop.
+- **Planned Features:** Cursed chambers/modifiers, meta-progression unlocks, and automated source patch scripts.
 
 ---
 
@@ -49,6 +50,7 @@ No Source SDK setup or manual file copying is needed—everything is assembled l
 - `debug_terminal.ps1` — Live `console.log` viewer for debugging VScript and engine events
 - `gameinfo.txt` — Standalone mod mount configuration (`|all_source_engine_paths|portal2`)
 - `cfg/autoexec.cfg` — Mod console configuration
-- `resource/ui/basemodui/` — Minimal custom main menu layout (`Play` & `Settings`)
-- `scripts/vscripts/` — Squirrel VScript randomizer & HUD timer logic
+- `resource/ui/basemodui/` — Fallback VGUI menu layout (`Play` & `Settings`)
+- `scripts/vscripts/` — Squirrel VScript randomizer, HUD timer, and perk bridge
+- `bin/SHA256SUMS.txt` — SHA-256 verification hashes for locally compiled `client.dll` / `server.dll` (binaries stay excluded via `.gitignore`)
 - `SECURITY.md` — Privacy, portability, and binary-verification rules

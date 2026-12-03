@@ -60,12 +60,9 @@ function Think() {
             return;
         }
 
-        // Re-apply autoexec aliases/binds and sv_cheats after Host_NewGame / config.cfg
+        // Re-apply autoexec and sv_cheats for perk console commands after Host_NewGame / config.cfg
         RunModServerCmd("exec autoexec.cfg", 0.0);
         RunModServerCmd("sv_cheats 1", 0.01);
-        RunModServerCmd("bind 1 perk1", 0.02);
-        RunModServerCmd("bind 2 perk2", 0.02);
-        RunModServerCmd("bind 3 perk3", 0.02);
 
         // Ensure the player always has the Dual Portal Gun in randomized chambers
         RunModServerCmd("give_portalgun", 0.05);
