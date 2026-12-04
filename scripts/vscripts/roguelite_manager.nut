@@ -214,11 +214,11 @@ function ApplyAllPerks() {
     else if (wideRank >= 2) { hw = 56; hh = 95; }
     RunModServerCmd("Portals_ResizeAll " + hw + " " + hh, 0.08);
 
-    // 5. Snappy Acceleration
-    local accel = 10;
-    if (airRank == 1) accel = 22;
-    else if (airRank >= 2) accel = 38;
+    // 5. Snappy Acceleration & Strafe
+    local accel = 10 + (14 * airRank);
+    local airAccel = 10 + (16 * airRank);
     RunModServerCmd("sv_accelerate " + accel, 0.05);
+    RunModServerCmd("sv_airaccelerate " + airAccel, 0.05);
 
     // 6. Any-Surface Portals
     RunModServerCmd("sv_portal_placement_never_fail " + (anyRank > 0 ? 1 : 0), 0.05);
@@ -383,11 +383,18 @@ function RogueliteChoosePerk(slotIndex) {
     printl("[Roguelite] Perk selected: " + def.name + " Lv" + newRank);
 }
 
+::RogueliteScope <- this;
+
+function RogueliteChoosePerkDispatch(slotIndex) {
+    if ("RogueliteScope" in getroottable() && ::RogueliteScope != null) {
+        ::RogueliteScope.RogueliteChoosePerk(slotIndex);
+    }
+}
+::RogueliteChoosePerkGlobal <- RogueliteChoosePerkDispatch;
+
 function RogueliteOnMapStart() {
-    local selfScope = this;
-    ::RogueliteChoosePerkGlobal <- function(slotIndex) {
-        selfScope.RogueliteChoosePerk(slotIndex);
-    };
+    ::RogueliteScope <- this;
+    ::RogueliteChoosePerkGlobal <- RogueliteChoosePerkDispatch;
 
     ::RogueliteRun.chamberStartTime = Time();
     ::RogueliteRun.lastHudUpdate = -1.0;
