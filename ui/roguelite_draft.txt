@@ -1,0 +1,168 @@
+// Portal 2: Roguelite - Perk Card Picker UI Config (Hot-Reloadable)
+// Edit ANY value below without rebuilding client.dll or server.dll!
+// Changes reload automatically each time the draft opens, or run "rl_reload_ui" in console.
+
+"RogueliteDraftUI"
+{
+	"texts"
+	{
+		"meta_prefix"		"APERTURE PERK PROTOCOL"
+		"header"			"SELECT A ROGUELITE PERK"
+		"subtitle"			"Click any card below or press [1], [2], or [3] to equip for this run"
+		"rank_prefix"		"UPGRADE"
+		"action_prefix"		"EQUIP CARD"
+	}
+
+	"sounds"
+	{
+		"open"		"ui/menu_focus.wav"
+		"focus"		"ui/menu_focus.wav"
+		"accept"	"ui/menu_accept.wav"
+	}
+
+	"layout"
+	{
+		"card_width_pct"	"0.23"
+		"card_width_min"	"240"
+		"card_width_max"	"360"
+		"card_height_pct"	"0.54"
+		"card_height_min"	"340"
+		"card_height_max"	"540"
+		"card_gap_pct"		"0.025"
+		"card_gap_min"		"18"
+		"card_gap_max"		"42"
+		"card_top_pct"		"0.28"
+		"hover_lift_px"		"16.0"
+		"show_grid"			"1"
+		"scrim_alpha"		"208"
+		"grid_alpha"		"18"
+	}
+
+	"colors"
+	{
+		"scrim"					"7 11 17 255"
+		"grid"					"35 195 255 255"
+		"meta"					"35 195 255 245"
+		"header"				"245 249 255 255"
+		"subtitle"				"170 195 220 230"
+		"card_bg"				"14 21 32 244"
+		"card_hover_boost"		"12 16 22 0"
+		"emblem_bg"				"9 14 22 220"
+		"tag_text"				"150 175 200 220"
+		"title_text"			"245 249 255 255"
+		"desc_text"				"195 215 232 240"
+		"pill_selected_text"	"8 12 18 255"
+	}
+
+	"fonts"
+	{
+		"badge"
+		{
+			"name"			"Consolas"
+			"size_1080p"	"16"
+			"min_size"		"13"
+			"weight"		"700"
+			"antialias"		"1"
+		}
+		"header"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"44"
+			"min_size"		"28"
+			"weight"		"800"
+			"antialias"		"1"
+		}
+		"sub"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"20"
+			"min_size"		"15"
+			"weight"		"500"
+			"antialias"		"1"
+		}
+		"card_title"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"26"
+			"min_size"		"20"
+			"weight"		"700"
+			"antialias"		"1"
+		}
+		"card_desc"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"18"
+			"min_size"		"14"
+			"weight"		"500"
+			"antialias"		"1"
+		}
+		"mono"
+		{
+			"name"			"Consolas"
+			"size_1080p"	"15"
+			"min_size"		"12"
+			"weight"		"700"
+			"antialias"		"1"
+		}
+	}
+
+	// Shared by BOTH the Perk Card Picker AND Main Menu Observation Bay preview (up to 24 perks).
+	// Emblem styles: speed, jump, rapid_portal, wide_portal, air_control, any_surface
+	"perks"
+	{
+		"speed"
+		{
+			"tag"		"MOBILITY"
+			"name"		"Propulsion Boots"
+			"desc"		"+25% Move Speed per rank"
+			"max_rank"	"3"
+			"color"		"35 195 255 255"
+			"emblem"	"speed"
+		}
+		"jump"
+		{
+			"tag"		"GRAVITY"
+			"name"		"Lunar Springs"
+			"desc"		"Higher Jumps (-18% Gravity)"
+			"max_rank"	"3"
+			"color"		"110 235 200 255"
+			"emblem"	"jump"
+		}
+		"rapid_portal"
+		{
+			"tag"		"HARDWARE"
+			"name"		"Overclocked Gun"
+			"desc"		"Faster Portal Gate Firing"
+			"max_rank"	"3"
+			"color"		"255 138 25 255"
+			"emblem"	"rapid_portal"
+		}
+		"wide_portal"
+		{
+			"tag"		"APERTURE"
+			"name"		"Macro Portals"
+			"desc"		"+35% Larger Portal Gates"
+			"max_rank"	"2"
+			"color"		"185 135 255 255"
+			"emblem"	"wide_portal"
+		}
+		"air_control"
+		{
+			"tag"		"THRUST"
+			"name"		"Kinetic Thrusters"
+			"desc"		"Snappy Acceleration & Air Strafe"
+			"max_rank"	"2"
+			"color"		"255 215 75 255"
+			"emblem"	"air_control"
+		}
+		"any_surface"
+		{
+			"tag"		"QUANTUM"
+			"name"		"Quantum Ink"
+			"desc"		"Place Portals on Any Surface"
+			"max_rank"	"1"
+			"color"		"255 95 145 255"
+			"emblem"	"any_surface"
+		}
+	}
+}

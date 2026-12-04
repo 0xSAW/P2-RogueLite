@@ -1,0 +1,208 @@
+// Portal 2: Roguelite - Main Menu UI Config (Hot-Reloadable)
+// Edit ANY value below without rebuilding client.dll or server.dll!
+// Changes reload automatically whenever you open the Main Menu, or run "rl_reload_ui" in console.
+
+"RogueliteMainMenu"
+{
+	"header"
+	{
+		"badge"			"APERTURE LABORATORIES  //  PROTOTYPE v0.3"
+		"title_left"	"PORTAL 2"
+		"title_right"	"ROGUELITE"
+		"subtitle"		"25 Pure Test Chambers  •  3-Card Perk Draft  •  Live Timer"
+		"footer_status"	"PORTAL 2 HOT-RELOADABLE UI  |  EDIT ui/roguelite_mainmenu.txt  |  CONSOLE: rl_reload_ui"
+	}
+
+	"observation"
+	{
+		"chamber_subtitle"	"ENRICHMENT CENTER RANDOMIZED PUZZLE SEQUENCE"
+		"perks_heading"		"AVAILABLE CHAMBER UPGRADE CARDS"
+	}
+
+	"music"
+	{
+		"track"			"*#ambient/music/looping_radio_mix.wav"
+		"duck_volume"	"0.35"
+		"eq_label"		"♫  APERTURE RADIO: STILL ALIVE BOSSA LOOP"
+		"show_eq"		"1"
+	}
+
+	"layout"
+	{
+		"left_margin_pct"		"0.055"
+		"left_margin_min"		"48"
+		"header_top_pct"		"0.075"
+		"header_top_min"		"42"
+		"header_width_pct"		"0.37"
+		"header_width_min"		"390"
+		"header_height_pct"		"0.145"
+		"header_height_min"		"96"
+
+		"buttons_top_pct"		"0.43"
+		"button_width_pct"		"0.36"
+		"button_width_min"		"360"
+		"button_height_pct"		"0.095"
+		"button_height_min"		"72"
+		"button_gap_pct"		"0.020"
+		"button_gap_min"		"14"
+		"hover_slide_px"		"14.0"
+		"preview_switch_sec"	"1.4"
+
+		"show_tiles"			"1"
+		"show_shutter_logo"		"1"
+		"show_observation_bay"	"1"
+		"show_hazard_strip"		"1"
+		"show_perk_pool"		"1"
+	}
+
+	"colors"
+	{
+		"bg_base"				"20 23 28 255"
+		"tile_base"				"23 26 32 255"
+		"tile_edge"				"38 43 52 95"
+		"tile_gap"				"11 13 17 220"
+		"rail_left"				"0 174 255 210"
+		"rail_right"			"255 128 15 210"
+		"lightbox_bg"			"236 241 246 255"
+		"lightbox_border"		"18 22 28 255"
+		"badge_text"			"65 78 94 255"
+		"title_left"			"18 22 28 255"
+		"title_right"			"0 138 215 255"
+		"subtitle_text"			"195 210 225 235"
+
+		"btn_bg"				"28 33 40 245"
+		"btn_hover_bg"			"236 241 246 245"
+		"btn_border"			"62 72 86 220"
+		"btn_text"				"236 242 248 245"
+		"btn_hover_text"		"18 22 28 255"
+		"btn_sub_text"			"148 168 190 225"
+		"btn_hover_sub_text"	"62 74 88 255"
+
+		"obs_chassis_bg"		"16 19 24 242"
+		"obs_chassis_border"	"72 82 96 220"
+		"obs_window_bg"			"12 15 20 255"
+		"obs_window_border"		"48 58 72 200"
+		"portal_blue"			"0 174 255 240"
+		"portal_orange"			"255 128 15 240"
+		"laser"					"255 65 40 165"
+		"cube_body"				"195 205 218 245"
+		"cube_heart"			"255 125 175 240"
+		"radio_label"			"255 165 70 245"
+		"footer_text"			"135 152 172 220"
+	}
+
+	"fonts"
+	{
+		"badge"
+		{
+			"name"			"Consolas"
+			"size_1080p"	"16"
+			"min_size"		"13"
+			"weight"		"700"
+			"antialias"		"1"
+		}
+		"title"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"62"
+			"min_size"		"36"
+			"weight"		"800"
+			"antialias"		"1"
+		}
+		"subtitle"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"21"
+			"min_size"		"16"
+			"weight"		"500"
+			"antialias"		"1"
+		}
+		"button_title"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"26"
+			"min_size"		"20"
+			"weight"		"700"
+			"antialias"		"1"
+		}
+		"button_desc"
+		{
+			"name"			"Segoe UI"
+			"size_1080p"	"16"
+			"min_size"		"13"
+			"weight"		"400"
+			"antialias"		"1"
+		}
+		"mono"
+		{
+			"name"			"Consolas"
+			"size_1080p"	"15"
+			"min_size"		"12"
+			"weight"		"600"
+			"antialias"		"1"
+		}
+	}
+
+	// Up to 8 buttons. Supported built-in commands: "RoguelitePlay", "Options", "QuitGame", "ReloadUI"
+	// You can also run any engine console command using: "cmd <console command>"
+	"buttons"
+	{
+		"0"
+		{
+			"title"		"01  PLAY TEST RUN"
+			"desc"		"Deploy directly into a randomized pure puzzle chamber"
+			"key"		"ENTER"
+			"hotkey"	""
+			"command"	"RoguelitePlay"
+			"accent"	"0 174 255 255"
+		}
+		"1"
+		{
+			"title"		"02  SETTINGS"
+			"desc"		"Configure video, audio, keyboard & mouse options"
+			"key"		"O"
+			"hotkey"	"O"
+			"command"	"Options"
+			"accent"	"165 195 220 255"
+		}
+		"2"
+		{
+			"title"		"03  EXIT TESTING"
+			"desc"		"Shut down Aperture Laboratories Roguelite session"
+			"key"		"Q"
+			"hotkey"	"Q"
+			"command"	"QuitGame"
+			"accent"	"255 128 15 255"
+		}
+	}
+
+	// Up to 64 chambers for random start selection & observation bay ticker
+	"chambers"
+	{
+		"0"		"sp_a2_laser_stairs"
+		"1"		"sp_a2_dual_lasers"
+		"2"		"sp_a2_laser_over_goo"
+		"3"		"sp_a2_catapult_intro"
+		"4"		"sp_a2_trust_fling"
+		"5"		"sp_a2_pit_flings"
+		"6"		"sp_a2_fizzler_intro"
+		"7"		"sp_a2_sphere_peek"
+		"8"		"sp_a2_ricochet"
+		"9"		"sp_a2_bridge_intro"
+		"10"	"sp_a2_bridge_the_gap"
+		"11"	"sp_a2_turret_blocker"
+		"12"	"sp_a2_laser_vs_turret"
+		"13"	"sp_a2_column_blocker"
+		"14"	"sp_a2_laser_chaining"
+		"15"	"sp_a2_triple_laser"
+		"16"	"sp_a4_tb_intro"
+		"17"	"sp_a4_tb_trust_drop"
+		"18"	"sp_a4_tb_wall_button"
+		"19"	"sp_a4_tb_polarity"
+		"20"	"sp_a4_tb_catch"
+		"21"	"sp_a4_stop_the_box"
+		"22"	"sp_a4_laser_catapult"
+		"23"	"sp_a4_laser_platform"
+		"24"	"sp_a4_jump_polarity"
+	}
+}
